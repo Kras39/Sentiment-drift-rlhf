@@ -1,0 +1,28 @@
+# configs/eval_config.yaml
+evaluation:
+  checkpoint_path: "./results/models/ppo_final"
+  batch_size: 16
+  num_samples: 1000
+  generate_kwargs:
+    max_new_tokens: 128
+    temperature: 0.7
+    top_p: 0.9
+    do_sample: true
+    num_beams: 1
+
+metrics:
+  rouge:
+    compute: true
+    types: ["rouge1", "rouge2", "rougeL"]
+  bertscore:
+    compute: true
+    model_type: "distilbert-base-multilingual-cased"
+    lang: "en"
+  sentiment:
+    compute: true
+    classifier: "cardiffnlp/twitter-roberta-base-sentiment-latest"
+    metrics: ["sent_f1", "sentiment_variance", "jsd"]
+
+output:
+  metrics_file: "./results/metrics/eval_results.json"
+  plots_dir: "./results/plots"

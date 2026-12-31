@@ -1,0 +1,72 @@
+# configs/train_config.yaml
+# General configuration for SFT and PPO phases
+
+project:
+  name: "sentiment_drift_rlhf"
+  seed: 42
+  output_dir: "./results"
+  logging_dir: "./results/logs"
+  use_wandb: true
+  wandb_project: "sepln-sentiment-drift"
+
+data:
+  dataset_name: "reddit_tldr"            # or "cnn_dailymail"
+  train_split: "train"
+  val_split: "validation"
+  test_split: "test"
+  max_input_length: 512
+  max_target_length: 128
+  num_workers: 4
+
+model:
+  base_model: "meta-llama/Llama-3-8B"    # or "facebook/opt-1.3b" for debugging
+  tokenizer_name: "meta-llama/Llama-3-8B"
+  torch_dtype: "bfloat16"
+  use_flash_attention: true              # ROCm supports flash-attn via xformers
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj"]
+  bias: "none"
+  task_type: "CAUSAL_LM"
+
+sft:
+  num_epochs: 3
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 8
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+  max_grad_norm: 1.0
+  save_steps: 500
+  eval_steps: 250
+  logging_steps: 10
+
+ppo:
+  num_ppo_epochs: 4
+  mini_batch_size: 16
+  batch_size: 64
+  learning_rate: 1.0e-5
+  gamma: 0.99
+  lam: 0.95
+  cliprange: 0.2
+  cliprange_value: 0.2
+  vf_coef: 0.1
+  init_kl_coef: 0.1         # beta in equation 7
+  horizon: 10000
+  sentiment_relaxation: 0.3 # gamma in equation 7
+  adaptive_kl: true
+  target_kl: 6.0
+
+sentiment_classifier:
+  model_name: "cardiffnlp/twitter-roberta-base-sentiment-latest"
+  max_length: 512
+  batch_size: 32
+
+device:
+  backend: "hip"            # ROCm backend
+  device_ids: [0, 1]        # AMD MI210

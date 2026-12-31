@@ -1,0 +1,16 @@
+# configs/attribution_config.yaml
+attribution:
+  method: "integrated_gradients"        # or "deep_lift", "gradient_shap"
+  n_steps: 50
+  internal_batch_size: 8
+  components:
+    - "reward"
+    - "kl_divergence"
+    - "clip_loss"
+  sample_size: 200
+  normalize: true
+
+visualization:
+  top_k_tokens: 20
+  plot_format: "pdf"
+  colormap: "viridis"

@@ -1,0 +1,29 @@
+# Virtual Environment
+sepln_rlhf_env/
+venv/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Data & Models (Models are too large for GitHub)
+data/
+results/
+*.bin
+*.pt
+*.ckpt
+*.safetensors
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+wandb/
+*.log
